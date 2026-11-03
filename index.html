@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JS Strings Mastery Workout | Модуль 6: Рядки в JavaScript</title>
+  <meta name="description" content="Інтерактивний воркаут з роботи з рядками в JavaScript: пам'ять UTF-16, незмінність, методи маніпуляцій, пошук, витяг та бойові алгоритми в естетиці Aurora Glass UI.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- PrismJS syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+
+  <!-- Prettier for in-browser formatting -->
+  <script src="https://unpkg.com/prettier@3.2.5/standalone.js"></script>
+  <script src="https://unpkg.com/prettier@3.2.5/plugins/babel.js"></script>
+  <script src="https://unpkg.com/prettier@3.2.5/plugins/estree.js"></script>
+
+  <!-- Supabase JS Client for realtime presence -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* ==========================================
+       AURORA GLASS DESIGN SYSTEM (DARK & LUMINOUS)
+       ========================================== */
+    :root {
+      --bg-dark: #080b14;
+      --bg-surface: rgba(15, 23, 42, 0.65);
+      --bg-card: rgba(15, 23, 42, 0.75);
+      --border-glass: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(99, 102, 241, 0.35);
+
+      --color-primary: #38bdf8;   /* Electric Cyan */
+      --color-secondary: #818cf8; /* Soft Indigo */
+      --color-accent: #f472b6;    /* Neon Pink */
+      --color-emerald: #34d399;   /* Success Green */
+      --color-rose: #f87171;      /* Error Red */
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    /* Content Integrity & Anti-Copy Protection */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+    }
+
+    textarea, input {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+      user-select: text !important;
+    }
+
+    /* Aurora Ambient Light Mesh Background */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.85;
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      animation: auroraFloat 16s ease-in-out infinite alternate;
+    }
+
+    .aurora-orb-1 {
+      width: 550px;
+      height: 550px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(99, 102, 241, 0) 70%);
+      top: -100px;
+      left: 10%;
+    }
+
+    .aurora-orb-2 {
+      width: 650px;
+      height: 650px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.22) 0%, rgba(236, 72, 153, 0) 70%);
+      top: 30%;
+      right: 5%;
+      animation-duration: 22s;
+    }
+
+    .aurora-orb-3 {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, rgba(6, 182, 212, 0) 70%);
+      bottom: -150px;
+      left: 20%;
+      animation-duration: 18s;
+    }
+
+    @keyframes auroraFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, -30px) scale(1.08); }
+      100% { transform: translate(-30px, 40px) scale(0.95); }
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 32px 60px 32px;
+    }
+
+    /* Header & Navigation */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-glass);
+      margin-bottom: 24px;
+    }
+
+    .header-logo-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #ec4899, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .header-titles h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc, #38bdf8, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-titles p {
+      margin: 2px 0 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-status-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill-badge {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(12px);
+    }
+
+    .pill-badge-aurora {
+      border-color: rgba(99, 102, 241, 0.4);
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.12);
+    }
+
+    /* Tabs Bar */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(6, 182, 212, 0.25));
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Glass Cards & Containers */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    /* Trainer Layout Grid */
+    .trainer-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 1024px) {
+      .trainer-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar controls */
+    .module-select {
+      width: 100%;
+      padding: 11px 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .module-select:focus {
+      border-color: var(--color-primary);
+    }
+
+    .task-pills-wrap {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .task-pill {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-glass);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--font-mono);
+    }
+
+    .task-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .task-pill.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(6, 182, 212, 0.3));
+      border-color: var(--color-primary);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+    }
+
+    .task-pill.completed {
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    /* Task Description Card */
+    .task-details-box {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-glass);
+    }
+
+    .task-id-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--color-primary);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .task-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      color: #fff;
+    }
+
+    .task-goal {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .task-reqs-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .task-reqs-list {
+      margin: 0 0 16px 0;
+      padding-left: 20px;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .task-reqs-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Editor and Console Columns */
+    .editor-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px 12px 0 0;
+      border-bottom: none;
+    }
+
+    .editor-filename {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-textarea {
+      width: 100%;
+      height: 330px;
+      box-sizing: border-box;
+      background: #090d16;
+      color: #f1f5f9;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 18px 20px;
+      border: 1px solid var(--border-glass);
+      border-radius: 0;
+      outline: none;
+      resize: vertical;
+      tab-size: 2;
+    }
+
+    .code-textarea:focus {
+      border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: inset 0 0 15px rgba(99, 102, 241, 0.1);
+    }
+
+    .editor-actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-glass);
+      border-radius: 0 0 12px 12px;
+      border-top: none;
+    }
+
+    /* Buttons */
+    .btn-pill {
+      padding: 9px 20px;
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      outline: none;
+    }
+
+    .btn-pill-primary {
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-pill-primary:hover {
+      box-shadow: 0 6px 22px rgba(6, 182, 212, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      border: 1px solid var(--border-glass);
+    }
+
+    .btn-pill-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Results Console */
+    .console-box {
+      background: #090d16;
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .test-result-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .test-status-pill {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .status-pass {
+      background: rgba(52, 211, 153, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .status-fail {
+      background: rgba(248, 113, 113, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+
+    /* Theory Styles */
+    .theory-section {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .theory-topic-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 32px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .theory-topic-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .theory-topic-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .theory-topic-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .theory-text {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    .theory-code-frame {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 20px 0;
+      background: #090d16;
+    }
+
+    .theory-code-header {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #94a3b8;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .theory-code-frame pre {
+      margin: 0;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .theory-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 13.5px;
+    }
+
+    .theory-table th, .theory-table td {
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+    }
+
+    .theory-table th {
+      background: rgba(255, 255, 255, 0.04);
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    /* Print Styles */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #tab-final-cert, #certResultsBox, #certDocContainer, #certDocContainer * {
+        visibility: visible !important;
+      }
+      #certDocContainer {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 40px !important;
+        box-shadow: none !important;
+        border: 6px double #b45309 !important;
+        background: #fffdf8 !important;
+        color: #1c1917 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+    /* Toast Notification */
+    .toast-box {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 99999;
+      backdrop-filter: blur(12px);
+    }
+
+    .toast-box.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Aurora Ambient Background -->
+  <div class="aurora-bg">
+    <div class="aurora-orb aurora-orb-1"></div>
+    <div class="aurora-orb aurora-orb-2"></div>
+    <div class="aurora-orb aurora-orb-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="header-logo-group">
+        <div class="logo-badge">🌌</div>
+        <div class="header-titles">
+          <h1>JS Strings Mastery Workout</h1>
+          <p>Модуль 6: Повний курс по роботі з рядками, пам'яттю UTF-16, методами та алгоритмами</p>
+        </div>
+      </div>
+      <div class="header-status-group">
+        <span class="pill-badge pill-badge-aurora">✨ Aurora Glass Edition</span>
+        <span class="pill-badge" id="onlineCountText">🟢 1 онлайн</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-tab="trainer">⚡ Тренажер (92 завдання)</button>
+      <button class="tab-btn" data-tab="theory">📖 Повна теорія (10 розділів)</button>
+      <button class="tab-btn" data-tab="mass-runner">🧪 Масовий запуск (92 тести)</button>
+      <button class="tab-btn" data-tab="final-cert">🚀 Підсумковий тест (Сертифікація)</button>
+    </nav>
+
+    <!-- TAB 1: TRAINER -->
+    <div id="tab-trainer" class="tab-content">
+      <div class="trainer-layout">
+        <!-- Sidebar -->
+        <div class="glass-card">
+          <label style="display:block; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Оберіть частину модуля:</label>
+          <select id="moduleSelect" class="module-select"></select>
+
+          <label style="display:block; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Завдання частини:</label>
+          <div class="task-pills-wrap" id="taskPillsContainer"></div>
+
+          <!-- Active Task Card -->
+          <div class="task-details-box">
+            <span class="task-id-badge" id="activeTaskIdBadge">1.1</span>
+            <h3 class="task-title" id="activeTaskTitle">Назва завдання</h3>
+            <p class="task-goal" id="activeTaskGoal">Опис цілі завдання...</p>
+            <div class="task-reqs-title">Вимоги до розв'язку:</div>
+            <ul class="task-reqs-list" id="activeTaskReqsList"></ul>
+
+            <!-- Teacher Guide Box (Hidden by default, unlocked only via Ctrl+Shift+A) -->
+            <div id="teacherGuideBox" style="display:none; margin-top:16px; padding:14px; background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.3); border-radius:10px; font-size:12.5px;">
+              <div style="font-weight:700; color:#818cf8; margin-bottom:6px;">🔐 Менторський розбір завдання:</div>
+              <div id="teacherGuideContent" style="color:#cbd5e1; line-height:1.5;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code Editor & Console -->
+        <div class="editor-section">
+          <div class="glass-card" style="padding:0; overflow:hidden;">
+            <div class="editor-toolbar">
+              <div class="editor-filename">
+                <span>📄</span>
+                <span id="editorFilename">solution.js</span>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-pill btn-pill-outline" id="formatCodeBtn" style="padding:5px 14px; font-size:12px;">✨ Форматувати</button>
+                <button class="btn-pill btn-pill-outline" id="resetTaskBtn" style="padding:5px 14px; font-size:12px;">Скинути</button>
+                <button class="btn-pill btn-pill-outline" id="revealSolutionBtn" style="display:none; padding:5px 14px; font-size:12px; color:#38bdf8;">🔓 Рішення викладача</button>
+              </div>
+            </div>
+
+            <textarea id="codeEditor" class="code-textarea" spellcheck="false"></textarea>
+
+            <div class="editor-actions-bar">
+              <span style="font-size:12px; color:var(--text-dim);">Натисніть "Запустити тести" для перевірки виконання.</span>
+              <button class="btn-pill btn-pill-primary" id="runTestBtn">▶ Запустити тести завдання</button>
+            </div>
+          </div>
+
+          <!-- Console Output -->
+          <div class="console-box">
+            <div class="console-header">
+              <span>Результати перевірки на тестах:</span>
+              <span id="testSummaryStatus" style="color:var(--text-muted);">Очікує запуску</span>
+            </div>
+            <div id="consoleBody">
+              <div style="color:var(--text-dim); font-size:13px; font-family:var(--font-mono);">Натисніть "Запустити тести завдання" для перевірки коду на тест-кейсах.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: THEORY -->
+    <div id="tab-theory" class="tab-content" style="display:none;">
+      <div class="theory-section">
+        
+        <!-- Topic 1 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 1</span>
+            <h2 class="theory-topic-title">Що таке рядок у JavaScript?</h2>
+          </div>
+          <p class="theory-text">
+            <b>Рядок (String)</b> — це впорядкована послідовність символів, що використовується для представлення та маніпуляції текстовими даними. 
+            У JavaScript рядок є <b>примітивним типом даних</b> (primitive type). Це означає, що при присвоєнні або передачі у функцію передається саме значення, а не посилання на об'єкт.
+          </p>
+          <div class="theory-code-frame">
+            <div class="theory-code-header">
+              <span>topic-01-primitives.js</span>
+              <span style="color:#64748b;">JavaScript</span>
+            </div>
+            <pre><code class="language-js">// Примітивний рядок:
+const greeting = 'Привіт, світе!';
+console.log(typeof greeting); // "string"
+
+// Рядок поводиться як об'єкт завдяки механізму автопакування (Autoboxing):
+console.log(greeting.length); // 14
+console.log(greeting.toUpperCase()); // "ПРИВІТ, СВІТЕ!"</code></pre>
+          </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 2</span>
+            <h2 class="theory-topic-title">Як рядки зберігаються в оперативній пам'яті?</h2>
+          </div>
+          <p class="theory-text">
+            У JavaScript рядки кодуються згідно зі стандартом <b>UTF-16</b>. Кожен символ базового діапазону (BMP — Basic Multilingual Plane, куди входять латиниця, кирилиця, цифри та більшість знаків) займає рівно <b>2 байти (16 біт)</b> — так звану <i>кодову одиницю (code unit)</i>.
+          </p>
+          <p class="theory-text">
+            Спеціальні символи, рідкісні ієрогліфи та емодзі (наприклад, <code>'😀'</code> або <code>'𝒳'</code>) займають 4 байти і кодуються як <b>сурогатна пара (surrogate pair)</b> — тобто двома кодовими одиницями UTF-16! Через це довжина одного емодзі дорівнює 2:
+          </p>
+          <div class="theory-code-frame">
+            <div class="theory-code-header">
+              <span>topic-02-utf16-memory.js</span>
+              <span style="color:#64748b;">JavaScript</span>
+            </div>
+            <pre><code class="language-js">console.log('A'.length);      // 1 (код 65)
+console.log('Київ'.length);   // 4 (по 2 байти на літеру)
+
+// Емодзі кодується сурогатною парою (2 кодові одиниці):
+console.log('🚀'.length);     // 2!
+console.log('🚀'.charCodeAt(0)); // 55357 (перша половина пари)
+console.log('🚀'.charCodeAt(1)); // 56960 (друга половина пари)</code></pre>
+          </div>
+        </div>
+
+        <!-- Topic 3 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 3</span>
+            <h2 class="theory-topic-title">Різниця між рядками та масивами</h2>
+          </div>
+          <p class="theory-text">
+            Рядок є <b>рядкоподібною структурою (array-like)</b>: він має індекси <code>[0]</code> та властивість <code>.length</code>, але він <b>НЕ є масивом</b>!
+          </p>
+          <table class="theory-table">
+            <thead>
+              <tr>
+                <th>Критерій</th>
+                <th>Масив (Array)</th>
+                <th>Рядок (String)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Тип даних</b></td>
+                <td>Об'єктний посилальний тип (Object)</td>
+                <td>Примітивний тип (Primitive)</td>
+              </tr>
+              <tr>
+                <td><b>Мутабельність (змінність)</b></td>
+                <td>Змінний (мутабельний): <code>arr[0] = 99</code></td>
+                <td><b>Незмінний (immutable)</b>: <code>str[0] = 'X'</code> не дає ефекту</td>
+              </tr>
+              <tr>
+                <td><b>Методи мутацій</b></td>
+                <td>Є: <code>push()</code>, <code>pop()</code>, <code>splice()</code>, <code>reverse()</code></td>
+                <td>Відсутні. Усі методи повертають <b>новий рядок</b></td>
+              </tr>
+              <tr>
+                <td><b>Методи вищого порядку</b></td>
+                <td><code>map()</code>, <code>filter()</code>, <code>reduce()</code></td>
+                <td>Тільки після <code>split('')</code> або <code>Array.from()</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Topic 4 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 4</span>
+            <h2 class="theory-topic-title">Змінність vs. Незмінність (Immutability)</h2>
+          </div>
+          <p class="theory-text">
+            <b>Критично важливе правило JavaScript:</b> рядки неможливо змінити «на місці». Жоден метод рядка не змінює вихідне значення — вони завжди повертають абсолютно новий рядок.
+          </p>
+          <div class="theory-code-frame">
+            <div class="theory-code-header">
+              <span>topic-04-immutability.js</span>
+              <span style="color:#64748b;">JavaScript</span>
+            </div>
+            <pre><code class="language-js">let word = 'cat';
+word[0] = 'b'; // Спроба мутувати рядок!
+console.log(word); // 'cat' (нічого не змінилося!)
+
+// Щоб змінити значення, ми створюємо НОВИЙ рядок:
+word = 'b' + word.slice(1);
+console.log(word); // 'bat'</code></pre>
+          </div>
+        </div>
+
+        <!-- Topic 5 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 5</span>
+            <h2 class="theory-topic-title">Базова інформація: Літерали, конструктор, length</h2>
+          </div>
+          <p class="theory-text">
+            У JavaScript рядок можна оголосити 3 видами літералів або за допомогою функції/конструктора:
+          </p>
+          <div class="theory-code-frame">
+            <div class="theory-code-header">
+              <span>topic-05-literals.js</span>
+              <span style="color:#64748b;">JavaScript</span>
+            </div>
+            <pre><code class="language-js">// 1. Одинарні лапки:
+const single = 'Простий текст';
+
+// 2. Подвійні лапки:
+const double = "Текст із лапками 'всередині'";
+
+// 3. Зворотні лапки (Template Literals / Backticks):
+const name = 'Олена';
+const template = `Привіт, ${name}! Результат: ${2 + 2}`;
+
+// 4. new String() vs String():
+const prim = String(123);      // "123" (примітив, рекомендується!)
+const obj = new String(123);   // [String: '123'] (ОБ'ЄКТ, уникайте!)
+console.log(typeof prim);      // "string"
+console.log(typeof obj);       // "object" ⚠️</code></pre>
+          </div>
+        </div>
+
+        <!-- Topic 6 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 6</span>
+            <h2 class="theory-topic-title">Доступ до символів рядка (charAt, [], at, includes, indexOf)</h2>
+          </div>
+          <p class="theory-text">
+            Отримання окремих символів за індексом та перевірка їх наявності:
+          </p>
+          <div class="theory-code-frame">
+            <div class="theory-code-header">
+              <span>topic-06-access-methods.js</span>
+              <span style="color:#64748b;">JavaScript</span>
+            </div>
+            <pre><code class="language-js">const lang = 'JavaScript';
+
+// Квадратні дужки [index] (при виході за межі -> undefined):
+console.log(lang[0]); // 'J'
+console.log(lang[99]); // undefined
+
+// Метод charAt(index) (при виході за межі -> ''):
+console.log(lang.charAt(0)); // 'J'
+console.log(lang.charAt(99)); // ''
+
+// Сучасний метод at(-1) (підтримує від'ємні індекси з кінця):
+console.log(lang.at(-1)); // 't' (останній символ)
+console.log(lang.at(-2)); // 'p' (передостанній)
+
+// Пошук входження:
+console.log(lang.includes('Script')); // true
+console.log(lang.indexOf('Script'));   // 4 (позиція початку)
+console.log(lang.lastIndexOf('a'));   // 3 (останнє входження літери 'a')</code></pre>
+          </div>
+        </div>
+
+        <!-- Topic 7 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 7</span>
+            <h2 class="theory-topic-title">Основні операції: конкатенація, регістр, trim, split</h2>
+          </div>
+          <p class="theory-text">
+            Трансформація тексту: зміна регістру, очищення від пробілів та розбиття на масив частин.
+          </p>
+          <div class="theory-code-frame">
+            <div class="theory-code-header">
+              <span>topic-07-transformations.js</span>
+              <span style="color:#64748b;">JavaScript</span>
+            </div>
+            <pre><code class="language-js">// 1. Конкатенація:
+const full = 'Frontend'.concat(' ', 'Camp'); // 'Frontend Camp'
+
+// 2. Зміна регістру:
+console.log('київ'.toUpperCase()); // 'КИЇВ'
+console.log('HELLO'.toLowerCase()); // 'hello'
+
+// 3. Видалення пробілів по краях:
+const messy = '   clean code   ';
+console.log(messy.trim());      // 'clean code'
+console.log(messy.trimStart()); // 'clean code   '
+console.log(messy.trimEnd());   // '   clean code'
+
+// 4. Розбиття на масив через split():
+const words = 'HTML,CSS,JS,React'.split(',');
+console.log(words); // ['HTML', 'CSS', 'JS', 'React']
+
+// 5. Доповнення рядка padStart / padEnd:
+console.log('5'.padStart(3, '0')); // '005'
+console.log('Page'.padEnd(8, '.')); // 'Page....'</code></pre>
+          </div>
+        </div>
+
+        <!-- Topic 8 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 8</span>
+            <h2 class="theory-topic-title">Пошук і заміна: startsWith, endsWith, replace, replaceAll</h2>
+          </div>
+          <p class="theory-text">
+            Методи точної перевірки початку й закінчення рядка, а також заміни підрядків:
+          </p>
+          <div class="theory-code-frame">
+            <div class="theory-code-header">
+              <span>topic-08-search-replace.js</span>
+              <span style="color:#64748b;">JavaScript</span>
+            </div>
+            <pre><code class="language-js">const url = 'https://mysite.ua/photo.png';
+
+console.log(url.startsWith('https://')); // true
+console.log(url.endsWith('.png'));      // true
+
+// replace() замінює ЛИШЕ ПЕРШЕ входження:
+const sentence = 'cat and cat and cat';
+console.log(sentence.replace('cat', 'dog')); 
+// 'dog and cat and cat'
+
+// replaceAll() замінює ВСІ входження:
+console.log(sentence.replaceAll('cat', 'dog')); 
+// 'dog and dog and dog'</code></pre>
+          </div>
+        </div>
+
+        <!-- Topic 9 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 9</span>
+            <h2 class="theory-topic-title">Витяг частин рядка: slice vs substring vs substr</h2>
+          </div>
+          <p class="theory-text">
+            Порівняння трьох методів витягу підрядків:
+          </p>
+          <table class="theory-table">
+            <thead>
+              <tr>
+                <th>Метод</th>
+                <th>Синтаксис</th>
+                <th>Від'ємні індекси (напр. -3)</th>
+                <th>Якщо start &gt; end</th>
+                <th>Статус</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b><code>slice(start, end)</code></b></td>
+                <td>від start до end</td>
+                <td><b>Підтримує</b> (рахує з кінця)</td>
+                <td>Повертає <code>''</code></td>
+                <td><b>Сучасний стандарт (рекомендовано)</b></td>
+              </tr>
+              <tr>
+                <td><b><code>substring(start, end)</code></b></td>
+                <td>від start до end</td>
+                <td>Трактує як <code>0</code></td>
+                <td><b>Міняє місцями</b> (start &lt;-&gt; end)</td>
+                <td>Підтримується для сумісності</td>
+              </tr>
+              <tr>
+                <td><b><code>substr(start, length)</code></b></td>
+                <td>від start, кількість символів</td>
+                <td>Підтримує для start</td>
+                <td>Бере length символів</td>
+                <td><b>Застарілий (Deprecated)</b> ⚠️</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="theory-code-frame">
+            <div class="theory-code-header">
+              <span>topic-09-slice-compare.js</span>
+              <span style="color:#64748b;">JavaScript</span>
+            </div>
+            <pre><code class="language-js">const str = 'Frontend';
+
+// slice:
+console.log(str.slice(0, 4));  // 'Fron'
+console.log(str.slice(-4));    // 'tend' (останні 4 символи)
+
+// substring міняє місцями якщо start > end:
+console.log(str.substring(4, 0)); // 'Fron' (трактує як substring(0, 4))
+console.log(str.slice(4, 0));     // '' (slice не міняє місцями!)</code></pre>
+          </div>
+        </div>
+
+        <!-- Topic 10 -->
+        <div class="theory-topic-card">
+          <div class="theory-topic-header">
+            <span class="theory-topic-badge">Розділ 10</span>
+            <h2 class="theory-topic-title">Практичні бойові приклади роботи з рядками</h2>
+          </div>
+          <p class="theory-text">
+            Реальні алгоритми, які зустрічаються на технічних інтерв'ю та у повсякденній практиці:
+          </p>
+          <div class="theory-code-frame">
+            <div class="theory-code-header">
+              <span>topic-10-practical-recipes.js</span>
+              <span style="color:#64748b;">JavaScript</span>
+            </div>
+            <pre><code class="language-js">// 1. Перевірка на паліндром:
+function isPalindrome(text) {
+  const clean = text.toLowerCase().replace(/[^a-z0-9а-яіїєґ]/gi, '');
+  return clean === clean.split('').reverse().join('');
+}
+console.log(isPalindrome('А роза упала на лапу Азора')); // true
+
+// 2. Маскування номера кредитної картки:
+function maskCard(number) {
+  const digits = String(number).replace(/\s+|-/g, '');
+  return '**** **** **** ' + digits.slice(-4);
+}
+console.log(maskCard('4149 4999 1234 5678')); // '**** **** **** 5678'
+
+// 3. Генерація URL slug із заголовка:
+function slugify(title) {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9а-яіїєґ]+/gi, '-')
+    .replace(/^-+|-+$/g, '');
+}
+console.log(slugify('JavaScript Рядки: Повний Гід!')); 
+// 'javascript-рядки-повний-гід'</code></pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 3: MASS RUNNER -->
+    <div id="tab-mass-runner" class="tab-content" style="display:none;">
+      <div class="glass-card" style="max-width:840px; margin:0 auto; text-align:center;">
+        <span style="font-size:36px; display:inline-block; margin-bottom:12px;">🧪</span>
+        <h2 style="font-size:24px; font-weight:800; margin:0 0 10px 0;">Масовий запуск тестів (Mass Suite Runner)</h2>
+        <p style="font-size:14px; color:var(--text-muted); max-width:600px; margin:0 auto 24px auto;">
+          Запустіть одночасну валідацію всіх 92 завдань курсу на реальних тестах у захищеній пісочниці для перевірки готовності до сертифікації.
+        </p>
+
+        <button class="btn-pill btn-pill-primary" id="startMassRunnerBtn" style="padding:12px 28px; font-size:15px;">
+          🚀 Запустити всі 92 тести
+        </button>
+
+        <div id="massRunnerProgressWrap" style="display:none; margin-top:24px; text-align:left;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+            <span id="massRunnerProgressText">Виконується...</span>
+            <span id="massRunnerProgressPct" style="font-family:var(--font-mono); font-weight:700;">0%</span>
+          </div>
+          <div style="height:8px; background:rgba(255,255,255,0.06); border-radius:9999px; overflow:hidden;">
+            <div id="massRunnerProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg, #6366f1, #06b6d4); transition:width 0.2s ease;"></div>
+          </div>
+        </div>
+
+        <div id="massRunnerResultsLog" style="margin-top:24px; text-align:left; max-height:360px; overflow-y:auto; display:none; background:#090d16; border:1px solid var(--border-glass); border-radius:12px; padding:16px; font-family:var(--font-mono); font-size:12.5px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: FINAL CERTIFICATION -->
+    <div id="tab-final-cert" class="tab-content" style="display:none;">
+      <!-- Exam Blur Overlay when window loses focus -->
+      <div id="certBlurOverlay" style="display:none; position:fixed; inset:0; background:rgba(15, 23, 42, 0.92); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); z-index:999999; flex-direction:column; align-items:center; justify-content:center; color:#fff; text-align:center; padding:24px;">
+        <span style="font-size:48px; margin-bottom:12px; display:inline-block;">⏸️</span>
+        <h2 style="font-size:24px; font-weight:700; margin-bottom:8px; color:#f8fafc;">Тест призупинено</h2>
+        <p style="font-size:15px; color:#cbd5e1; max-width:460px; margin-bottom:24px; line-height:1.6;">
+          Вікно тестування втратило фокус. Щоб продовжити роботу над завданнями, поверніться до цієї вкладки.
+        </p>
+        <button class="btn-pill btn-pill-primary" id="resumeCertFocusBtn" style="padding:12px 28px; font-size:15px;">
+          Повернутися до іспиту
+        </button>
+      </div>
+
+      <!-- Welcome View -->
+      <div id="certWelcomeBox" class="glass-card" style="text-align:center; max-width:800px; margin:0 auto;">
+        <span style="font-size:42px; display:inline-block; margin-bottom:12px;">🏆</span>
+        <h2 style="font-size:28px; font-weight:700; letter-spacing:-0.02em; margin-bottom:8px;">Сертифікаційний тест: Рядки в JavaScript</h2>
+        <p style="font-size:15px; color:var(--text-muted); line-height:1.6; margin-bottom:24px; max-width:620px; margin-left:auto; margin-right:auto;">
+          Перевірте свої знання у форматі підсумкового іспиту! Вам буде запропоновано <b>10 випадкових завдань</b> із 3 частин курсу. Для отримання іменного сертифіката необхідно успішно скласти щонайменше <b>8 з 10 завдань (80%)</b> за відведені <b>45 хвилин</b>.
+        </p>
+        <button class="btn-pill btn-pill-primary" id="startCertExamBtn" style="padding:14px 32px; font-size:16px;">
+          🚀 Розпочати сертифікацію
+        </button>
+      </div>
+
+      <!-- Active Exam View -->
+      <div id="certActiveBox" style="display:none;">
+        <div class="glass-card" style="margin-bottom:16px; padding:18px 24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-weight:700; font-size:16px;">⏱️ Сертифікаційний екзамен</span>
+              <span id="certTimerDisplay" class="pill-badge" style="font-family:var(--font-mono); font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.1); border-color:rgba(56,189,248,0.3);">45:00</span>
+            </div>
+
+            <!-- Question Pills 1..10 -->
+            <div id="certQuestionPills" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+
+            <button class="btn-pill btn-pill-outline" id="finishCertEarlyBtn" style="padding:6px 14px; font-size:12px; color:#ef4444; border-color:rgba(239,68,68,0.3);">
+              Завершити іспит
+            </button>
+          </div>
+        </div>
+
+        <div class="trainer-layout">
+          <!-- Left: Task Description -->
+          <div class="glass-card">
+            <span class="task-id-badge" id="certTaskIdBadge">Завдання 1 / 10</span>
+            <h3 class="task-title" id="certTaskTitle">Назва завдання</h3>
+            <p class="task-goal" id="certTaskGoal">Опис цілі завдання...</p>
+            <div class="task-reqs-title">Вимоги:</div>
+            <ul class="task-reqs-list" id="certTaskReqs"></ul>
+
+            <div style="font-size:12px; color:var(--text-dim); margin-top:20px; font-style:italic;">
+              🔒 Підказки під час сертифікації вимкнено для об'єктивної оцінки знань.
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-top:24px; gap:8px;">
+              <button class="btn-pill btn-pill-outline" id="certPrevBtn">← Попереднє</button>
+              <button class="btn-pill btn-pill-primary" id="certNextBtn">Наступне →</button>
+            </div>
+          </div>
+
+          <!-- Right: Code Editor & Tester -->
+          <div class="editor-section">
+            <div class="glass-card" style="padding:0; overflow:hidden;">
+              <div class="editor-toolbar">
+                <div class="editor-filename">
+                  <span>📄</span>
+                  <span id="certEditorFilename">exam-solution.js</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn-pill btn-pill-outline" id="certFormatBtn" style="padding:5px 14px; font-size:12px;">✨ Форматувати</button>
+                  <button class="btn-pill btn-pill-outline" id="certResetTaskBtn" style="padding:5px 14px; font-size:12px;">Скинути</button>
+                </div>
+              </div>
+
+              <textarea id="certCodeEditor" class="code-textarea" spellcheck="false" style="height:320px;"></textarea>
+
+              <div class="editor-actions-bar">
+                <span style="font-size:12px; color:var(--text-dim);">Перевірте розв'язок перед переходом далі.</span>
+                <button class="btn-pill btn-pill-primary" id="certRunTestBtn">▶ Перевірити завдання</button>
+              </div>
+            </div>
+
+            <!-- Exam Console -->
+            <div class="console-box">
+              <div class="console-header">
+                <span>Результати перевірки:</span>
+                <span id="certTestStatus" style="color:var(--text-muted);">Очікує запуску</span>
+              </div>
+              <div id="certConsoleBody">
+                <div style="color:var(--text-dim); font-size:13px; font-family:var(--font-mono);">Натисніть "Перевірити завдання" для валідації коду.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results & Certificate View -->
+      <div id="certResultsBox" style="display:none; max-width:880px; margin:0 auto;">
+        <div class="glass-card" style="text-align:center;">
+          <div id="certStatusIcon" style="font-size:48px; margin-bottom:8px;">🎉</div>
+          <h2 id="certResultHeadline" style="font-size:26px; font-weight:700; margin-bottom:8px;">Сертифікацію успішно складено!</h2>
+          <p id="certResultSubtext" style="font-size:15px; color:var(--text-muted); margin-bottom:20px;">
+            Ви успішно розв'язали 9 з 10 завдань (90%).
+          </p>
+
+          <!-- Student Name Input -->
+          <div id="certNameInputSection" style="max-width:440px; margin:0 auto 28px auto; text-align:left;">
+            <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:#e2e8f0;">
+              Вкажіть ім'я та прізвище для сертифіката:
+            </label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="certStudentNameInput" placeholder="Наприклад: Олена Коваленко" style="flex:1; padding:10px 14px; border-radius:9999px; border:1px solid rgba(255,255,255,0.2); background:#0f172a; color:#fff; font-family:inherit; font-size:14px; outline:none;" />
+              <button class="btn-pill btn-pill-primary" id="certApplyNameBtn">Оновити</button>
+            </div>
+          </div>
+
+          <!-- Printable Certificate Document -->
+          <div id="certDocContainer" class="certificate-paper" style="display:none; text-align:center; background:#fffdf8; color:#1c1917; border:8px double #b45309; border-radius:12px; padding:44px 36px; box-shadow:0 8px 24px rgba(0,0,0,0.15); margin-bottom:24px; position:relative;">
+            <div style="font-size:13px; letter-spacing:0.25em; text-transform:uppercase; color:#b45309; font-weight:700; margin-bottom:6px;">СЕРТИФІКАТ ПРО ОПАНУВАННЯ МОДУЛЯ</div>
+            <div style="font-size:11px; letter-spacing:0.1em; color:#78716c; margin-bottom:20px;">CERTIFICATE OF ACHIEVEMENT</div>
+            
+            <p style="font-size:14px; color:#57534e; margin-bottom:8px;">Цим засвідчується, що</p>
+            <h3 id="certDocStudentName" style="font-size:32px; font-weight:800; color:#1e1b4b; text-decoration:underline; text-decoration-color:#b45309; margin-bottom:12px; font-family:inherit;">Студент Студентович</h3>
+            <p style="font-size:14.5px; line-height:1.6; color:#44403c; max-width:580px; margin:0 auto 24px auto;">
+              успішно склав(ла) комплексний сертифікаційний іспит із курсу <br>
+              <b style="color:#0f172a; font-size:16px;">«Рядки в JavaScript (Модуль 6)»</b><br>
+              із результатом <span id="certDocScoreBadge" style="font-weight:700; color:#047857;">90%</span>.
+            </p>
+
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid #e7e5e4; padding-top:18px; margin-top:28px; font-size:12px; color:#78716c;">
+              <div style="text-align:left;">
+                <div>Номер сертифіката: <span id="certDocId" style="font-family:var(--font-mono); font-weight:700; color:#1c1917;">CERT-STRINGS-2026-X89F</span></div>
+                <div>Дата видачі: <span id="certDocDate">03.11.2026</span></div>
+              </div>
+              <div style="text-align:center;">
+                <div style="width:50px; height:50px; border-radius:50%; border:2px dashed #b45309; display:inline-flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:4px;">🏅</div>
+                <div style="font-size:10px; font-weight:700; text-transform:uppercase; color:#b45309;">ПЕРЕВІРЕНО</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:700; color:#1c1917;">Frontend Camp Mentorship</div>
+                <div style="font-size:11px;">Керівник програми</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Performance Breakdown Table (Variant A) -->
+          <div id="certStudentTableContainer" style="margin-top:28px; text-align:left; background:rgba(0,0,0,0.3); border:1px solid var(--border-glass); border-radius:12px; padding:20px; overflow-x:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:12px;">
+              <h3 style="margin:0; font-size:16px; font-weight:700;">📊 Зведена відомість результатів та часу</h3>
+              <div id="certTotalTimeBadge" style="font-size:13px; font-weight:600; color:#38bdf8; background:rgba(56,189,248,0.1); padding:4px 12px; border-radius:9999px;">
+                ⏱️ Загальний час: 00:00
+              </div>
+            </div>
+
+            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.1); color:var(--text-muted); text-align:left;">
+                  <th style="padding:8px 10px; width:40px;">#</th>
+                  <th style="padding:8px 10px;">Завдання</th>
+                  <th style="padding:8px 10px;">Складність</th>
+                  <th style="padding:8px 10px; text-align:center;">Тести</th>
+                  <th style="padding:8px 10px; text-align:center;">Витрачений час</th>
+                  <th style="padding:8px 10px; text-align:right;">Підсумок</th>
+                </tr>
+              </thead>
+              <tbody id="certStudentTableBody"></tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:24px;">
+            <button class="btn-pill btn-pill-primary" id="certPrintDocBtn" style="display:none; padding:10px 22px;">🖨️ Друк / Зберегти як PDF</button>
+            <button class="btn-pill btn-pill-outline" id="certRetryExamBtn" style="padding:10px 22px;">🔄 Скласти ще раз</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher Exam Analytics Dashboard (Variant B - Revealed in Teacher Mode) -->
+      <div id="teacherAnalyticsBox" class="glass-card" style="display:none; max-width:920px; margin:28px auto 0 auto; border:2px solid rgba(99,102,241,0.5); text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:22px;">📊</span>
+            <div>
+              <h3 style="margin:0; font-size:17px; font-weight:700;">Журнал сертифікацій студентів (Менторський аналіз)</h3>
+              <div style="font-size:12px; color:var(--text-muted);">Зведена аналітика успішності, часу та типових помилок групи</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-pill btn-pill-primary" id="exportExamCsvBtn" style="padding:6px 14px; font-size:12px;">📥 Експорт CSV (Excel)</button>
+            <button class="btn-pill btn-pill-outline" id="clearExamLogBtn" style="padding:6px 14px; font-size:12px; color:#ef4444; border-color:rgba(239,68,68,0.3);">🗑️ Очистити</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:13px;" id="teacherExamRecordsTable">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.1); color:var(--text-muted); text-align:left;">
+                <th style="padding:8px 10px;">Дата</th>
+                <th style="padding:8px 10px;">Студент</th>
+                <th style="padding:8px 10px; text-align:center;">Бал</th>
+                <th style="padding:8px 10px; text-align:center;">Час</th>
+                <th style="padding:8px 10px; text-align:center;">Статус</th>
+                <th style="padding:8px 10px; text-align:right;">Дії</th>
+              </tr>
+            </thead>
+            <tbody id="teacherExamRecordsBody">
+              <tr>
+                <td colspan="6" style="padding:20px; text-align:center; color:var(--text-dim);">Записів сертифікацій ще немає.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Auth Modal (Stealth: opened ONLY via Ctrl + Shift + A) -->
+  <div id="teacherAuthModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(16px); z-index:999999; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#0f172a; border:1px solid rgba(99,102,241,0.4); border-radius:16px; padding:28px; max-width:440px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:20px;">🔐</span>
+          <h3 style="margin:0; font-size:17px; font-weight:700;">Вхід викладача / ментора</h3>
+        </div>
+        <button id="closeTeacherModalBtn" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin:0 0 16px 0; line-height:1.5;">
+        Еталонні рішення та менторські розбори надійно зашифровані AES-256-GCM. Введіть пароль викладача:
+      </p>
+      <input type="password" id="teacherPasswordInput" placeholder="Введіть пароль..." style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:#090d16; color:#fff; font-size:14px; outline:none; margin-bottom:12px;" />
+      <div id="teacherAuthStatus" style="font-size:12px; margin-bottom:14px; min-height:16px; font-weight:600;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-pill btn-pill-outline" id="cancelTeacherAuthBtn">Скасувати</button>
+        <button class="btn-pill btn-pill-primary" id="submitTeacherAuthBtn">Розблокувати</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Box -->
+  <div class="toast-box" id="toastBox">
+    <span>💡</span>
+    <span id="toastMsg">Повідомлення</span>
+  </div>
+
+  <script type="module">
+    import { MODULES, ALL_TASKS, ENCRYPTED_SOLUTIONS } from './catalog.js';
+
+    // Application State
+    let currentModuleIdx = 1;
+    let currentTask = ALL_TASKS[0];
+    const completedTasks = new Set(JSON.parse(localStorage.getItem('js_strings_completed') || '[]'));
+    const userCodes = JSON.parse(localStorage.getItem('js_strings_codes') || '{}');
+    let decryptedSolutionsCache = null;
+
+    // Toast helper
+    function showToast(msg) {
+      const toast = document.getElementById('toastBox');
+      const msgEl = document.getElementById('toastMsg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Tab Navigation
+    const tabs = document.querySelectorAll('.tab-btn');
+    const tabContents = {
+      trainer: document.getElementById('tab-trainer'),
+      theory: document.getElementById('tab-theory'),
+      'mass-runner': document.getElementById('tab-mass-runner'),
+      'final-cert': document.getElementById('tab-final-cert')
+    };
+
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tabKey = btn.dataset.tab;
+        tabs.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        Object.values(tabContents).forEach(el => {
+          if (el) el.style.display = 'none';
+        });
+        if (tabContents[tabKey]) {
+          tabContents[tabKey].style.display = 'block';
+        }
+      });
+    });
+
+    // Populate Modules Dropdown
+    const moduleSelect = document.getElementById('moduleSelect');
+    function renderModuleDropdown() {
+      if (!moduleSelect) return;
+      moduleSelect.innerHTML = '';
+      MODULES.forEach(mod => {
+        const opt = document.createElement('option');
+        opt.value = mod.idx;
+        opt.textContent = mod.title;
+        if (mod.idx === currentModuleIdx) opt.selected = true;
+        moduleSelect.appendChild(opt);
+      });
+    }
+
+    moduleSelect?.addEventListener('change', (e) => {
+      currentModuleIdx = parseInt(e.target.value, 10);
+      const mTasks = ALL_TASKS.filter(t => t.moduleIdx === currentModuleIdx);
+      if (mTasks.length > 0) {
+        selectTask(mTasks[0]);
+      }
+    });
+
+    // Render Task Pills
+    function renderTaskPills() {
+      const container = document.getElementById('taskPillsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const mTasks = ALL_TASKS.filter(t => t.moduleIdx === currentModuleIdx);
+      mTasks.forEach(task => {
+        const pill = document.createElement('div');
+        const isCur = task.id === currentTask.id;
+        const isDone = completedTasks.has(task.id);
+
+        pill.className = 'task-pill ' + (isCur ? 'active' : '') + (isDone ? ' completed' : '');
+        pill.textContent = (isDone ? '✓ ' : '') + task.id;
+        pill.addEventListener('click', () => selectTask(task));
+        container.appendChild(pill);
+      });
+    }
+
+    // Select Task
+    function selectTask(task) {
+      currentTask = task;
+      currentModuleIdx = task.moduleIdx;
+      if (moduleSelect) moduleSelect.value = currentModuleIdx;
+
+      document.getElementById('activeTaskIdBadge').textContent = task.id + ' • ' + task.level;
+      document.getElementById('activeTaskTitle').textContent = task.name + ' — ' + task.title;
+      document.getElementById('activeTaskGoal').textContent = task.goal;
+      
+      const reqsList = document.getElementById('activeTaskReqsList');
+      if (reqsList) {
+        reqsList.innerHTML = task.reqs.map(r => '<li>' + r + '</li>').join('');
+      }
+
+      document.getElementById('editorFilename').textContent = task.name + '.js';
+
+      const editor = document.getElementById('codeEditor');
+      if (userCodes[task.id]) {
+        editor.value = userCodes[task.id];
+      } else {
+        editor.value = 'export function ' + task.name + '(' + task.starterParams + ') {\n  ' + task.starterBody + '\n}';
+      }
+
+      const consoleBody = document.getElementById('consoleBody');
+      const testSummary = document.getElementById('testSummaryStatus');
+      consoleBody.innerHTML = '<div style="color:var(--text-dim); font-size:13px; font-family:var(--font-mono);">Натисніть "Запустити тести завдання" для перевірки коду на тест-кейсах.</div>';
+      testSummary.textContent = completedTasks.has(task.id) ? 'Пройдено' : 'Очікує запуску';
+      testSummary.style.color = completedTasks.has(task.id) ? '#34d399' : 'var(--text-muted)';
+
+      renderTaskPills();
+
+      if (decryptedSolutionsCache && decryptedSolutionsCache[task.id]) {
+        renderTeacherGuide(task.id);
+      }
+    }
+
+    // Code Editor Format (Prettier)
+    document.getElementById('formatCodeBtn')?.addEventListener('click', async () => {
+      const editor = document.getElementById('codeEditor');
+      if (!editor || !window.prettier || !window.prettierPlugins?.babel) return;
+      try {
+        const plugins = [window.prettierPlugins.babel];
+        if (window.prettierPlugins.estree) plugins.push(window.prettierPlugins.estree);
+        editor.value = await window.prettier.format(editor.value, {
+          parser: 'babel',
+          plugins,
+          semi: true,
+          singleQuote: true,
+          tabWidth: 2
+        });
+        showToast('✨ Код відформатовано!');
+      } catch (err) {
+        showToast('Помилка форматування: ' + err.message);
+      }
+    });
+
+    // Reset Task
+    document.getElementById('resetTaskBtn')?.addEventListener('click', () => {
+      if (confirm('Скинути код поточного завдання до початкового стану?')) {
+        delete userCodes[currentTask.id];
+        localStorage.setItem('js_strings_codes', JSON.stringify(userCodes));
+        document.getElementById('codeEditor').value = 'export function ' + currentTask.name + '(' + currentTask.starterParams + ') {\n  ' + currentTask.starterBody + '\n}';
+        showToast('Код завдання скинуто.');
+      }
+    });
+
+    // Run Single Task Test
+    function runSingleTaskTest() {
+      const editor = document.getElementById('codeEditor');
+      const code = editor.value;
+      userCodes[currentTask.id] = code;
+      localStorage.setItem('js_strings_codes', JSON.stringify(userCodes));
+
+      const consoleBody = document.getElementById('consoleBody');
+      const testSummary = document.getElementById('testSummaryStatus');
+      consoleBody.innerHTML = '';
+      let passedAll = true;
+
+      try {
+        const clean = code.replace(/export\s+default\s+/g, '').replace(/export\s+/g, '');
+        const fnRunner = new Function(clean + '\nreturn ' + currentTask.name + ';');
+        const userFn = fnRunner();
+
+        currentTask.tests.forEach(tc => {
+          const row = document.createElement('div');
+          row.className = 'test-result-row';
+
+          try {
+            const runner = new Function(currentTask.name, 'return ' + tc.expr);
+            const actual = runner(userFn);
+            const isMatch = JSON.stringify(actual) === JSON.stringify(tc.expected);
+
+            if (isMatch) {
+              row.innerHTML = `
+                <span class="test-status-pill status-pass">PASS</span>
+                <div>
+                  <span style="color:#e2e8f0;">${tc.expr}</span>
+                  <div style="font-size:11px; color:#34d399;">Результат: ${JSON.stringify(actual)}</div>
+                </div>
+              `;
+            } else {
+              passedAll = false;
+              row.innerHTML = `
+                <span class="test-status-pill status-fail">FAIL</span>
+                <div>
+                  <span style="color:#f87171;">${tc.expr}</span>
+                  <div style="font-size:11px; color:#94a3b8;">Очікувалось: <span style="color:#34d399;">${JSON.stringify(tc.expected)}</span></div>
+                  <div style="font-size:11px; color:#f87171;">Отримано: <span>${JSON.stringify(actual)}</span></div>
+                </div>
+              `;
+            }
+          } catch (tErr) {
+            passedAll = false;
+            row.innerHTML = `
+              <span class="test-status-pill status-fail">ERROR</span>
+              <div>
+                <span style="color:#f87171;">${tc.expr}</span>
+                <div style="font-size:11px; color:#f87171;">Помилка: ${tErr.message}</div>
+              </div>
+            `;
+          }
+          consoleBody.appendChild(row);
+        });
+
+        if (passedAll) {
+          testSummary.textContent = 'Усі тести пройдено!';
+          testSummary.style.color = '#34d399';
+          completedTasks.add(currentTask.id);
+          localStorage.setItem('js_strings_completed', JSON.stringify([...completedTasks]));
+          renderTaskPills();
+          showToast('✓ Завдання ' + currentTask.id + ' успішно зараховано!');
+        } else {
+          testSummary.textContent = 'Виявлено помилки у тестах';
+          testSummary.style.color = '#f87171';
+        }
+      } catch (err) {
+        testSummary.textContent = 'Синтаксична помилка';
+        testSummary.style.color = '#f87171';
+        consoleBody.innerHTML = '<div style="color:#f87171; font-family:var(--font-mono); font-size:13px;">Помилка виконання: ' + err.message + '</div>';
+      }
+    }
+    document.getElementById('runTestBtn')?.addEventListener('click', runSingleTaskTest);
+
+    // ==========================================
+    // MASS TEST SUITE RUNNER
+    // ==========================================
+    document.getElementById('startMassRunnerBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('startMassRunnerBtn');
+      const progressWrap = document.getElementById('massRunnerProgressWrap');
+      const progressBar = document.getElementById('massRunnerProgressBar');
+      const progressPct = document.getElementById('massRunnerProgressPct');
+      const resultsLog = document.getElementById('massRunnerResultsLog');
+
+      btn.disabled = true;
+      progressWrap.style.display = 'block';
+      resultsLog.style.display = 'block';
+      resultsLog.innerHTML = '';
+
+      let passedCount = 0;
+      for (let i = 0; i < ALL_TASKS.length; i++) {
+        const task = ALL_TASKS[i];
+        const code = userCodes[task.id] || ('export function ' + task.name + '(' + task.starterParams + ') {\n  ' + task.starterBody + '\n}');
+        let taskPassed = true;
+
+        try {
+          const clean = code.replace(/export\s+default\s+/g, '').replace(/export\s+/g, '');
+          const fnRunner = new Function(clean + '\nreturn ' + task.name + ';');
+          const userFn = fnRunner();
+
+          for (const tc of task.tests) {
+            const runner = new Function(task.name, 'return ' + tc.expr);
+            const actual = runner(userFn);
+            if (JSON.stringify(actual) !== JSON.stringify(tc.expected)) {
+              taskPassed = false;
+              break;
+            }
+          }
+        } catch {
+          taskPassed = false;
+        }
+
+        if (taskPassed) passedCount++;
+
+        const pct = Math.round(((i + 1) / ALL_TASKS.length) * 100);
+        progressBar.style.width = pct + '%';
+        progressPct.textContent = pct + '% (' + (i + 1) + '/' + ALL_TASKS.length + ')';
+
+        const row = document.createElement('div');
+        row.style.padding = '4px 0';
+        row.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+        row.innerHTML = `<span style="color:${taskPassed ? '#34d399' : '#f87171'}; font-weight:700;">${taskPassed ? '✓ PASS' : '✗ FAIL'}</span> [${task.id}] ${task.name} — ${task.title}`;
+        resultsLog.appendChild(row);
+
+        await new Promise(r => setTimeout(r, 15));
+      }
+
+      btn.disabled = false;
+      showToast('Масовий запуск завершено: ' + passedCount + ' з ' + ALL_TASKS.length + ' завдань пройдено!');
+    });
+
+    // ==========================================
+    // FINAL CERTIFICATION EXAM CONTROLLER (WITH TIMING & ANALYTICS)
+    // ==========================================
+    let certActive = false;
+    let certExamTasks = [];
+    let certCurrentIdx = 0;
+    const certUserCodes = {};
+    const certPassedMap = {};
+    let certTimerInterval = null;
+    let certSecondsLeft = 45 * 60; // 45 mins
+    let certStudentName = localStorage.getItem('camp_student_name') || 'Студент Курсу';
+
+    // Timing tracking per task
+    let certExamStartTime = 0;
+    let certTaskStartTimestamp = 0;
+    let certTaskTimeSpent = new Array(10).fill(0);
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      if (m === 0) return `${rem} с`;
+      return `${m} хв ${String(rem).padStart(2, '0')} с`;
+    }
+
+    function initCertificationModule() {
+      const startBtn = document.getElementById('startCertExamBtn');
+      if (startBtn) {
+        startBtn.addEventListener('click', () => startCertificationExam());
+      }
+
+      document.getElementById('certPrevBtn')?.addEventListener('click', () => {
+        if (certCurrentIdx > 0) selectCertExamTask(certCurrentIdx - 1);
+      });
+
+      document.getElementById('certNextBtn')?.addEventListener('click', () => {
+        if (certCurrentIdx < certExamTasks.length - 1) selectCertExamTask(certCurrentIdx + 1);
+      });
+
+      document.getElementById('certRunTestBtn')?.addEventListener('click', runCertSingleTaskTest);
+      document.getElementById('finishCertEarlyBtn')?.addEventListener('click', () => {
+        if (confirm('Ви впевнені, що бажаєте завершити іспит достроково?')) {
+          finishCertificationExam();
+        }
+      });
+
+      document.getElementById('certRetryExamBtn')?.addEventListener('click', () => {
+        startCertificationExam();
+      });
+
+      document.getElementById('certApplyNameBtn')?.addEventListener('click', () => {
+        const input = document.getElementById('certStudentNameInput');
+        const name = input ? input.value.trim() : '';
+        if (name) {
+          certStudentName = name;
+          localStorage.setItem('camp_student_name', name);
+          const nameEl = document.getElementById('certDocStudentName');
+          if (nameEl) nameEl.textContent = name;
+          showToast('Ім\'я в сертифікаті оновлено!');
+        }
+      });
+
+      document.getElementById('certPrintDocBtn')?.addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('certResetTaskBtn')?.addEventListener('click', () => {
+        if (confirm('Скинути код поточного екзаменаційного завдання?')) {
+          const task = certExamTasks[certCurrentIdx];
+          delete certUserCodes[task.id];
+          document.getElementById('certCodeEditor').value = `export function ${task.name}(${task.starterParams}) {\n  // TODO: Напишіть вашу реалізацію тут\n  ${task.starterBody}\n}`;
+          showToast('Код завдання скинуто.');
+        }
+      });
+
+      document.getElementById('certFormatBtn')?.addEventListener('click', async () => {
+        const editor = document.getElementById('certCodeEditor');
+        if (!editor || !window.prettier || !window.prettierPlugins?.babel) return;
+        try {
+          const plugins = [window.prettierPlugins.babel];
+          if (window.prettierPlugins.estree) plugins.push(window.prettierPlugins.estree);
+          editor.value = await window.prettier.format(editor.value, {
+            parser: 'babel',
+            plugins,
+            semi: true,
+            singleQuote: true,
+            tabWidth: 2
+          });
+          showToast('✨ Відформатовано!');
+        } catch (e) {
+          showToast('Помилка форматування: ' + e.message);
+        }
+      });
+
+      // Focus & blur protection during active exam
+      function handleExamBlur() {
+        if (!certActive) return;
+        const overlay = document.getElementById('certBlurOverlay');
+        if (overlay) overlay.style.display = 'flex';
+      }
+
+      function handleExamFocus() {
+        const overlay = document.getElementById('certBlurOverlay');
+        if (overlay) overlay.style.display = 'none';
+      }
+
+      window.addEventListener('blur', handleExamBlur);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && certActive) {
+          handleExamBlur();
+        }
+      });
+
+      document.getElementById('resumeCertFocusBtn')?.addEventListener('click', () => {
+        handleExamFocus();
+        window.focus();
+      });
+
+      // Mentor analytics actions
+      document.getElementById('exportExamCsvBtn')?.addEventListener('click', exportExamRecordsCsv);
+      document.getElementById('clearExamLogBtn')?.addEventListener('click', () => {
+        if (confirm('Ви дійсно бажаєте очистити журнал сертифікацій?')) {
+          localStorage.removeItem('camp_exam_records');
+          renderTeacherExamAnalytics();
+          showToast('Журнал сертифікацій очищено.');
+        }
+      });
+
+      renderTeacherExamAnalytics();
+    }
+
+    function startCertificationExam() {
+      // Pick 10 balanced random tasks across 3 module parts
+      certExamTasks = [];
+      const shuffledModules = [...MODULES].sort(() => Math.random() - 0.5);
+      for (const mod of shuffledModules) {
+        const mTasks = ALL_TASKS.filter(t => t.moduleIdx === mod.idx);
+        const countToPick = 3;
+        const picked = [...mTasks].sort(() => Math.random() - 0.5).slice(0, countToPick);
+        picked.forEach(p => {
+          if (!certExamTasks.some(t => t.id === p.id)) certExamTasks.push(p);
+        });
+      }
+      while (certExamTasks.length < 10 && certExamTasks.length < ALL_TASKS.length) {
+        const chosen = ALL_TASKS[Math.floor(Math.random() * ALL_TASKS.length)];
+        if (!certExamTasks.some(t => t.id === chosen.id)) {
+          certExamTasks.push(chosen);
+        }
+      }
+
+      certCurrentIdx = 0;
+      Object.keys(certUserCodes).forEach(k => delete certUserCodes[k]);
+      Object.keys(certPassedMap).forEach(k => delete certPassedMap[k]);
+      certSecondsLeft = 45 * 60;
+      certActive = true;
+
+      // Start timing
+      certExamStartTime = Date.now();
+      certTaskStartTimestamp = Date.now();
+      certTaskTimeSpent = new Array(10).fill(0);
+
+      document.getElementById('certWelcomeBox').style.display = 'none';
+      document.getElementById('certResultsBox').style.display = 'none';
+      document.getElementById('certActiveBox').style.display = 'block';
+
+      renderCertExamPills();
+      selectCertExamTask(0);
+      startCertTimer();
+      showToast('🚀 Сертифікаційний іспит розпочато! Успіхів!');
+    }
+
+    function startCertTimer() {
+      if (certTimerInterval) clearInterval(certTimerInterval);
+      updateCertTimerDisplay();
+      certTimerInterval = setInterval(() => {
+        certSecondsLeft--;
+        if (certSecondsLeft <= 0) {
+          clearInterval(certTimerInterval);
+          // Auto run current task test before finish
+          try { runCertSingleTaskTest(); } catch {}
+          alert('Час екзамену вичерпано!');
+          finishCertificationExam();
+        } else {
+          updateCertTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function updateCertTimerDisplay() {
+      const el = document.getElementById('certTimerDisplay');
+      if (!el) return;
+      const mins = Math.floor(certSecondsLeft / 60);
+      const secs = certSecondsLeft % 60;
+      el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (certSecondsLeft < 300) {
+        el.style.color = '#ef4444';
+        el.style.background = 'rgba(239, 68, 68, 0.15)';
+      }
+    }
+
+    function renderCertExamPills() {
+      const container = document.getElementById('certQuestionPills');
+      if (!container) return;
+      container.innerHTML = '';
+      certExamTasks.forEach((t, i) => {
+        const btn = document.createElement('button');
+        const isCur = i === certCurrentIdx;
+        const isPassed = certPassedMap[i] === true;
+        const isFailed = certPassedMap[i] === false;
+
+        btn.className = 'btn-pill ' + (isCur ? 'btn-pill-primary' : 'btn-pill-outline');
+        btn.style.padding = '3px 10px';
+        btn.style.fontSize = '12px';
+        btn.textContent = (isPassed ? '✓ ' : '') + (i + 1);
+
+        if (isPassed && !isCur) {
+          btn.style.borderColor = '#34d399';
+          btn.style.color = '#34d399';
+          btn.style.background = 'rgba(52, 211, 153, 0.1)';
+        } else if (isFailed && !isCur) {
+          btn.style.borderColor = '#f87171';
+          btn.style.color = '#f87171';
+          btn.style.background = 'rgba(248, 113, 113, 0.1)';
+        }
+
+        btn.addEventListener('click', () => selectCertExamTask(i));
+        container.appendChild(btn);
+      });
+    }
+
+    function selectCertExamTask(idx) {
+      if (certActive && certTaskStartTimestamp > 0) {
+        const elapsed = Math.round((Date.now() - certTaskStartTimestamp) / 1000);
+        certTaskTimeSpent[certCurrentIdx] = (certTaskTimeSpent[certCurrentIdx] || 0) + elapsed;
+      }
+      certCurrentIdx = idx;
+      certTaskStartTimestamp = Date.now();
+
+      const task = certExamTasks[idx];
+
+      document.getElementById('certTaskIdBadge').textContent = `Завдання ${idx + 1} / 10 (${task.id})`;
+      document.getElementById('certTaskTitle').textContent = task.name + ' — ' + task.title;
+      document.getElementById('certTaskGoal').textContent = task.goal;
+      document.getElementById('certTaskReqs').innerHTML = task.reqs.map(r => '<li>' + r + '</li>').join('');
+      document.getElementById('certEditorFilename').textContent = `exam-${task.id}.js`;
+
+      const editor = document.getElementById('certCodeEditor');
+      if (certUserCodes[task.id]) {
+        editor.value = certUserCodes[task.id];
+      } else {
+        editor.value = `export function ${task.name}(${task.starterParams}) {\n  // TODO: Напишіть вашу реалізацію тут\n  ${task.starterBody}\n}`;
+      }
+
+      const consoleBody = document.getElementById('certConsoleBody');
+      const testStatus = document.getElementById('certTestStatus');
+      consoleBody.innerHTML = '<div style="color:var(--text-dim); font-size:13px; font-family:var(--font-mono);">Натисніть "Перевірити завдання" для запуску тестів.</div>';
+      testStatus.textContent = certPassedMap[idx] ? 'Пройдено' : 'Очікує запуску';
+      testStatus.style.color = certPassedMap[idx] ? '#34d399' : 'var(--text-muted)';
+
+      renderCertExamPills();
+    }
+
+    function runCertSingleTaskTest() {
+      const task = certExamTasks[certCurrentIdx];
+      const editor = document.getElementById('certCodeEditor');
+      const code = editor.value;
+      certUserCodes[task.id] = code;
+
+      const consoleBody = document.getElementById('certConsoleBody');
+      const testStatus = document.getElementById('certTestStatus');
+      consoleBody.innerHTML = '';
+      let passedAll = true;
+
+      try {
+        const clean = code.replace(/export\s+default\s+/g, '').replace(/export\s+/g, '');
+        const fnRunner = new Function(clean + `\nreturn ${task.name};`);
+        const userFn = fnRunner();
+
+        task.tests.forEach(tc => {
+          const row = document.createElement('div');
+          row.className = 'test-result-row';
+          try {
+            const runner = new Function(task.name, 'return ' + tc.expr);
+            const actual = runner(userFn);
+            const isMatch = JSON.stringify(actual) === JSON.stringify(tc.expected);
+            if (isMatch) {
+              row.innerHTML = `
+                <span class="test-status-pill status-pass">PASS</span>
+                <div>
+                  <span style="color:#e2e8f0;">${tc.expr}</span>
+                  <div style="font-size:11px; color:#34d399;">Результат: ${JSON.stringify(actual)}</div>
+                </div>
+              `;
+            } else {
+              passedAll = false;
+              row.innerHTML = `
+                <span class="test-status-pill status-fail">FAIL</span>
+                <div>
+                  <span style="color:#f87171;">${tc.expr}</span>
+                  <div style="font-size:11px; color:#94a3b8;">Очікувалось: <span style="color:#34d399;">${JSON.stringify(tc.expected)}</span></div>
+                  <div style="font-size:11px; color:#f87171;">Отримано: <span>${JSON.stringify(actual)}</span></div>
+                </div>
+              `;
+            }
+          } catch (tErr) {
+            passedAll = false;
+            row.innerHTML = `
+              <span class="test-status-pill status-fail">ERROR</span>
+              <div>
+                <span style="color:#f87171;">${tc.expr}</span>
+                <div style="font-size:11px; color:#f87171;">Помилка: ${tErr.message}</div>
+              </div>
+            `;
+          }
+          consoleBody.appendChild(row);
+        });
+
+        certPassedMap[certCurrentIdx] = passedAll;
+        testStatus.textContent = passedAll ? 'Усі тести пройдено!' : 'Помилки в тестах';
+        testStatus.style.color = passedAll ? '#34d399' : '#f87171';
+        renderCertExamPills();
+
+        if (passedAll) {
+          showToast(`✓ Завдання ${certCurrentIdx + 1} успішно зараховано!`);
+        } else {
+          showToast(`❌ Завдання ${certCurrentIdx + 1}: деякі тести не пройшли.`);
+        }
+      } catch (err) {
+        certPassedMap[certCurrentIdx] = false;
+        testStatus.textContent = 'Синтаксична помилка';
+        testStatus.style.color = '#f87171';
+        consoleBody.innerHTML = `<div style="color:#f87171; font-family:var(--font-mono); font-size:13px;">Помилка: ${err.message}</div>`;
+        renderCertExamPills();
+      }
+    }
+
+    function finishCertificationExam() {
+      if (certTimerInterval) clearInterval(certTimerInterval);
+      certActive = false;
+      const blurEl = document.getElementById('certBlurOverlay');
+      if (blurEl) blurEl.style.display = 'none';
+
+      if (certTaskStartTimestamp > 0) {
+        const elapsed = Math.round((Date.now() - certTaskStartTimestamp) / 1000);
+        certTaskTimeSpent[certCurrentIdx] = (certTaskTimeSpent[certCurrentIdx] || 0) + elapsed;
+      }
+      const totalElapsedSeconds = Math.max(1, Math.round((Date.now() - certExamStartTime) / 1000));
+
+      let passedCount = 0;
+      for (let i = 0; i < certExamTasks.length; i++) {
+        if (certPassedMap[i] === true) passedCount++;
+      }
+
+      const percent = Math.round((passedCount / certExamTasks.length) * 100);
+      const isCertified = passedCount >= 8;
+
+      document.getElementById('certActiveBox').style.display = 'none';
+      const resultsBox = document.getElementById('certResultsBox');
+      resultsBox.style.display = 'block';
+
+      const icon = document.getElementById('certStatusIcon');
+      const headline = document.getElementById('certResultHeadline');
+      const subtext = document.getElementById('certResultSubtext');
+      const doc = document.getElementById('certDocContainer');
+      const printBtn = document.getElementById('certPrintDocBtn');
+      const nameInputSec = document.getElementById('certNameInputSection');
+
+      if (isCertified) {
+        icon.textContent = '🎉';
+        headline.textContent = 'Вітаємо! Сертифікаційний екзамен успішно складено!';
+        subtext.innerHTML = `Ваш результат: <b>${passedCount} з 10 завдань (${percent}%)</b>. Ви продемонстрували високий рівень володіння рядками в JS!`;
+        nameInputSec.style.display = 'block';
+        doc.style.display = 'block';
+        printBtn.style.display = 'inline-flex';
+
+        const studentNameInput = document.getElementById('certStudentNameInput');
+        if (studentNameInput) studentNameInput.value = certStudentName;
+        document.getElementById('certDocStudentName').textContent = certStudentName;
+        document.getElementById('certDocScoreBadge').textContent = `${percent}% (${passedCount}/10)`;
+        
+        const randomHex = Math.random().toString(16).substring(2, 8).toUpperCase();
+        document.getElementById('certDocId').textContent = `CERT-STRINGS-2026-${randomHex}`;
+        document.getElementById('certDocDate').textContent = new Date().toLocaleDateString('uk-UA');
+      } else {
+        icon.textContent = '📚';
+        headline.textContent = 'Сертифікаційний поріг не подолано';
+        subtext.innerHTML = `Ваш результат: <b>${passedCount} з 10 завдань (${percent}%)</b>. Для отримання сертифіката потрібно набрати щонайменше 8 із 10 (80%). Рекомендуємо повторити теми та спробувати знову.`;
+        nameInputSec.style.display = 'none';
+        doc.style.display = 'none';
+        printBtn.style.display = 'none';
+      }
+
+      // Populate Student Performance Breakdown Table (Variant A)
+      const tableBody = document.getElementById('certStudentTableBody');
+      if (tableBody) {
+        tableBody.innerHTML = '';
+        certExamTasks.forEach((t, i) => {
+          const row = document.createElement('tr');
+          row.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
+          const isPass = certPassedMap[i] === true;
+          const timeStr = formatDuration(certTaskTimeSpent[i] || 0);
+
+          row.innerHTML = `
+            <td style="padding:10px 8px; font-weight:700;">${i + 1}</td>
+            <td style="padding:10px 8px;">
+              <div style="font-weight:600;">${t.name}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">${t.title} (${t.id})</div>
+            </td>
+            <td style="padding:10px 8px; font-size:12px;">${t.level}</td>
+            <td style="padding:10px 8px; text-align:center;">${t.tests.length}/${t.tests.length}</td>
+            <td style="padding:10px 8px; text-align:center; font-family:var(--font-mono); font-weight:600;">${timeStr}</td>
+            <td style="padding:10px 8px; text-align:right;">
+              <span class="test-status-pill ${isPass ? 'status-pass' : 'status-fail'}">${isPass ? 'PASS' : 'FAIL'}</span>
+            </td>
+          `;
+          tableBody.appendChild(row);
+        });
+
+        const totalTimeBadge = document.getElementById('certTotalTimeBadge');
+        if (totalTimeBadge) {
+          totalTimeBadge.textContent = `⏱️ Загальний час: ${formatDuration(totalElapsedSeconds)} з 45:00`;
+        }
+      }
+
+      // Record exam attempt for mentor analytics (Variant B)
+      const examRecord = {
+        id: 'EXAM-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        date: new Date().toLocaleString('uk-UA'),
+        studentName: certStudentName,
+        courseTitle: 'Рядки в JavaScript (Модуль 6)',
+        passedCount,
+        totalTasks: certExamTasks.length,
+        percent,
+        isCertified,
+        totalElapsedSeconds,
+        tasks: certExamTasks.map((t, idx) => ({
+          id: t.id,
+          name: t.name,
+          title: t.title,
+          passed: certPassedMap[idx] === true,
+          timeSpent: certTaskTimeSpent[idx] || 0
+        }))
+      };
+
+      try {
+        const records = JSON.parse(localStorage.getItem('camp_exam_records') || '[]');
+        records.unshift(examRecord);
+        localStorage.setItem('camp_exam_records', JSON.stringify(records.slice(0, 50)));
+
+        if (window.campRealtimePresence) {
+          window.campRealtimePresence.send({
+            type: 'broadcast',
+            event: 'exam_completed',
+            payload: examRecord
+          });
+        }
+      } catch (e) {
+        console.warn('Could not save exam record:', e);
+      }
+
+      renderTeacherExamAnalytics();
+    }
+
+    // Mentor Analytics View (Variant B)
+    function renderTeacherExamAnalytics() {
+      const tbody = document.getElementById('teacherExamRecordsBody');
+      if (!tbody) return;
+
+      const records = JSON.parse(localStorage.getItem('camp_exam_records') || '[]');
+      if (records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:20px; text-align:center; color:var(--text-dim);">Записів сертифікацій ще немає.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      records.forEach((rec, idx) => {
+        const row = document.createElement('tr');
+        row.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
+        row.innerHTML = `
+          <td style="padding:10px 8px; font-size:12px; color:var(--text-muted);">${rec.date}</td>
+          <td style="padding:10px 8px; font-weight:600;">${rec.studentName}</td>
+          <td style="padding:10px 8px; text-align:center; font-weight:700;">${rec.passedCount}/${rec.totalTasks} (${rec.percent}%)</td>
+          <td style="padding:10px 8px; text-align:center; font-family:var(--font-mono);">${formatDuration(rec.totalElapsedSeconds)}</td>
+          <td style="padding:10px 8px; text-align:center;">
+            <span class="test-status-pill ${rec.isCertified ? 'status-pass' : 'status-fail'}" style="font-size:11px;">
+              ${rec.isCertified ? 'Складено' : 'Не складено'}
+            </span>
+          </td>
+          <td style="padding:10px 8px; text-align:right;">
+            <button class="btn-pill btn-pill-outline" onclick="toggleExamDetailRow(${idx})" style="padding:3px 8px; font-size:11px;">Деталі ▾</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+
+        const detailRow = document.createElement('tr');
+        detailRow.id = `examDetailRow_${idx}`;
+        detailRow.style.display = 'none';
+        detailRow.style.background = 'rgba(0,0,0,0.3)';
+        detailRow.innerHTML = `
+          <td colspan="6" style="padding:12px 16px;">
+            <div style="font-size:12px; font-weight:700; margin-bottom:8px; color:var(--text-muted);">Хронометраж завдань тесту:</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:8px;">
+              ${(rec.tasks || []).map((t, ti) => `
+                <div style="padding:6px 10px; border-radius:6px; background:rgba(255,255,255,0.04); font-size:11.5px; display:flex; justify-content:space-between; align-items:center;">
+                  <span><b>#${ti + 1}</b> ${t.name}</span>
+                  <span style="font-family:var(--font-mono); color:${t.passed ? '#34d399' : '#f87171'}; font-weight:600;">${formatDuration(t.timeSpent)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(detailRow);
+      });
+    }
+
+    window.toggleExamDetailRow = function(idx) {
+      const el = document.getElementById(`examDetailRow_${idx}`);
+      if (el) {
+        el.style.display = el.style.display === 'none' ? 'table-row' : 'none';
+      }
+    };
+
+    function exportExamRecordsCsv() {
+      const records = JSON.parse(localStorage.getItem('camp_exam_records') || '[]');
+      if (!records.length) {
+        showToast('Журнал порожній, немає даних для експорту.');
+        return;
+      }
+      let csv = 'ID,Дата,Студент,Курс,Бали,Відсоток,Статус,Час (сек),Загальний час\n';
+      records.forEach(r => {
+        csv += `"${r.id}","${r.date}","${r.studentName.replace(/"/g, '""')}","${r.courseTitle}",${r.passedCount}/${r.totalTasks},${r.percent}%,${r.isCertified ? 'Сертифіковано' : 'Не подолано'},${r.totalElapsedSeconds},"${formatDuration(r.totalElapsedSeconds)}"\n`;
+      });
+      const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `exam-strings-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 CSV-файл з оцінками завантажено!');
+    }
+
+    // ==========================================
+    // TEACHER SECURITY VAULT (AES-256-GCM)
+    // ==========================================
+    async function getTeacherCryptoKey(password) {
+      const enc = new TextEncoder();
+      const salt = enc.encode('camp_salt_2026_secure');
+      const keyMaterial = await window.crypto.subtle.importKey(
+        'raw',
+        enc.encode(password),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      return await window.crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: salt,
+          iterations: 100000,
+          hash: 'SHA-256'
+        },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+    }
+
+    async function decryptPayloadWithKey(payload, key) {
+      const [ivHex, tagHex, dataHex] = payload.split(':');
+      const iv = new Uint8Array(ivHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+      const tag = new Uint8Array(tagHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+      const data = new Uint8Array(dataHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+
+      const combined = new Uint8Array(data.length + tag.length);
+      combined.set(data, 0);
+      combined.set(tag, data.length);
+
+      const decryptedBuf = await window.crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: iv },
+        key,
+        combined
+      );
+      return new TextDecoder().decode(decryptedBuf);
+    }
+
+    async function verifyAndUnlockTeacher(password) {
+      if (!password || !ENCRYPTED_SOLUTIONS) return false;
+      const firstId = Object.keys(ENCRYPTED_SOLUTIONS)[0];
+      const firstPayload = ENCRYPTED_SOLUTIONS[firstId];
+      if (!firstPayload) return false;
+
+      try {
+        const key = await getTeacherCryptoKey(password);
+        await decryptPayloadWithKey(firstPayload, key);
+
+        const cache = {};
+        for (const [id, payload] of Object.entries(ENCRYPTED_SOLUTIONS)) {
+          const raw = await decryptPayloadWithKey(payload, key);
+          cache[id] = raw;
+        }
+        decryptedSolutionsCache = cache;
+        sessionStorage.setItem('camp_teacher_pwd', password);
+        applyTeacherUI(true);
+        return true;
+      } catch (err) {
+        console.warn('Teacher unlock failed:', err);
+        return false;
+      }
+    }
+
+    function renderTeacherGuide(taskId) {
+      const contentEl = document.getElementById('teacherGuideContent');
+      if (!contentEl || !decryptedSolutionsCache || !decryptedSolutionsCache[taskId]) return;
+      const rawSol = decryptedSolutionsCache[taskId];
+      contentEl.innerHTML = '<pre style="margin:0; background:#090d16; padding:10px; border-radius:6px; overflow-x:auto;"><code>' + rawSol + '</code></pre>';
+    }
+
+    function applyTeacherUI(isUnlocked) {
+      const revealBtn = document.getElementById('revealSolutionBtn');
+      if (revealBtn) revealBtn.style.display = isUnlocked ? 'inline-flex' : 'none';
+
+      const teacherGuideBox = document.getElementById('teacherGuideBox');
+      if (teacherGuideBox) {
+        teacherGuideBox.style.display = isUnlocked ? 'block' : 'none';
+        if (isUnlocked && decryptedSolutionsCache && currentTask) {
+          renderTeacherGuide(currentTask.id);
+        }
+      }
+
+      const teacherAnalyticsBox = document.getElementById('teacherAnalyticsBox');
+      if (teacherAnalyticsBox) {
+        teacherAnalyticsBox.style.display = isUnlocked ? 'block' : 'none';
+      }
+    }
+
+    // Secret Hotkey Ctrl + Shift + A
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        const modal = document.getElementById('teacherAuthModal');
+        if (modal) {
+          modal.style.display = 'flex';
+          const input = document.getElementById('teacherPasswordInput');
+          if (input) {
+            input.value = '';
+            input.focus();
+          }
+        }
+      }
+    });
+
+    document.getElementById('closeTeacherModalBtn')?.addEventListener('click', () => {
+      document.getElementById('teacherAuthModal').style.display = 'none';
+    });
+    document.getElementById('cancelTeacherAuthBtn')?.addEventListener('click', () => {
+      document.getElementById('teacherAuthModal').style.display = 'none';
+    });
+
+    document.getElementById('submitTeacherAuthBtn')?.addEventListener('click', async () => {
+      const input = document.getElementById('teacherPasswordInput');
+      const status = document.getElementById('teacherAuthStatus');
+      const pwd = input.value.trim();
+
+      status.textContent = 'Перевірка ключа...';
+      status.style.color = '#38bdf8';
+
+      const success = await verifyAndUnlockTeacher(pwd);
+      if (success) {
+        status.textContent = '✓ Успішно! Режим ментора активовано.';
+        status.style.color = '#34d399';
+        showToast('🔓 Режим ментора розблоковано!');
+        setTimeout(() => {
+          document.getElementById('teacherAuthModal').style.display = 'none';
+        }, 800);
+      } else {
+        status.textContent = '❌ Невірний пароль викладача.';
+        status.style.color = '#f87171';
+      }
+    });
+
+    document.getElementById('revealSolutionBtn')?.addEventListener('click', () => {
+      if (!decryptedSolutionsCache || !decryptedSolutionsCache[currentTask.id]) return;
+      const editor = document.getElementById('codeEditor');
+      editor.value = 'export function ' + currentTask.name + '(' + currentTask.starterParams + ') {\n  ' + decryptedSolutionsCache[currentTask.id] + '\n}';
+      showToast('💡 Еталонне рішення підставлено в редактор');
+    });
+
+    // ==========================================
+    // CONTENT INTEGRITY & ANTI-COPY CONTROLLER
+    // ==========================================
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener('copy', (e) => {
+      if (e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+        e.preventDefault();
+        showToast('⚠️ Копіювання матеріалів курсу захищено авторським правом');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const isInput = e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT';
+      const isMod = e.ctrlKey || e.metaKey;
+      if (isMod && (e.key === 'c' || e.key === 'C') && !isInput) {
+        e.preventDefault();
+        showToast('⚠️ Копіювання матеріалів курсу вимкнено');
+      }
+      if (isMod && (e.key === 'u' || e.key === 'U' || e.key === 's' || e.key === 'S')) {
+        e.preventDefault();
+      }
+      if (isMod && !e.shiftKey && (e.key === 'a' || e.key === 'A') && !isInput) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener('dragstart', (e) => {
+      if (e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+        e.preventDefault();
+      }
+    });
+
+    // Supabase Realtime Online presence
+    try {
+      const SUPABASE_URL = 'https://djjvceuzbvhfvfdcptwb.supabase.co';
+      const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRqanZjZXV6YnZoZnZmZGNwdHdiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1Mzg1OTgsImV4cCI6MjA1NDExNDU5OH0.7YtGzJ66bZlIUXf2n3L1uW7Hk5k5u5U8X7';
+      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+      const room = supabase.channel('strings_workout_presence', {
+        config: { presence: { key: 'user_' + Math.random().toString(36).substring(7) } }
+      });
+      window.campRealtimePresence = room;
+      room.on('presence', { event: 'sync' }, () => {
+        const state = room.presenceState();
+        const count = Math.max(1, Object.keys(state).length);
+        document.getElementById('onlineCountText').textContent = '🟢 ' + count + ' онлайн';
+      });
+      room.subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await room.track({ online_at: new Date().toISOString() });
+        }
+      });
+    } catch {
+      document.getElementById('onlineCountText').textContent = '🟢 1 онлайн';
+    }
+
+    // Check saved teacher session
+    const savedTeacherPwd = sessionStorage.getItem('camp_teacher_pwd');
+    if (savedTeacherPwd) {
+      verifyAndUnlockTeacher(savedTeacherPwd);
+    } else {
+      applyTeacherUI(false);
+    }
+
+    // Initial render
+    initCertificationModule();
+    renderModuleDropdown();
+    selectTask(ALL_TASKS[0]);
+  </script>
+</body>
+</html>

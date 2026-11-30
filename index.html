@@ -2998,22 +2998,36 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
     document.getElementById('submitTeacherAuthBtn')?.addEventListener('click', async () => {
       const input = document.getElementById('teacherPasswordInput');
       const status = document.getElementById('teacherAuthStatus');
+      const button = document.getElementById('submitTeacherAuthBtn');
       const pwd = input.value.trim();
+      if (!pwd || button.disabled) {
+        if (!pwd) {
+          status.textContent = 'Введіть пароль ментора.';
+          status.style.color = '#f87171';
+        }
+        return;
+      }
 
-      status.textContent = 'Перевірка ключа...';
+      button.disabled = true;
+      button.textContent = 'Відкриваю матеріали…';
+      status.textContent = 'Перевіряю пароль і розшифровую матеріали…';
       status.style.color = '#38bdf8';
-
-      const success = await verifyAndUnlockTeacher(pwd);
-      if (success) {
-        status.textContent = '✓ Відкрито рішення й пояснення ментора.';
-        status.style.color = '#34d399';
-        showToast('🔓 Рішення й пояснення ментора відкрито!');
-        setTimeout(() => {
-          document.getElementById('teacherAuthModal').style.display = 'none';
-        }, 800);
-      } else {
-        status.textContent = '❌ Не вдалося відкрити матеріали. Перевірте пароль ментора.';
-        status.style.color = '#f87171';
+      try {
+        const success = await verifyAndUnlockTeacher(pwd);
+        if (success) {
+          status.textContent = '✓ Відкрито рішення й пояснення ментора.';
+          status.style.color = '#34d399';
+          showToast('🔓 Рішення й пояснення ментора відкрито!');
+          setTimeout(() => {
+            document.getElementById('teacherAuthModal').style.display = 'none';
+          }, 800);
+        } else {
+          status.textContent = '❌ Не вдалося відкрити матеріали. Перевірте пароль ментора.';
+          status.style.color = '#f87171';
+        }
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Розблокувати';
       }
     });
 

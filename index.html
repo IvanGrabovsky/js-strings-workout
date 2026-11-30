@@ -1835,7 +1835,6 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
       <p style="font-size:13px; color:var(--text-muted); margin:0 0 16px 0; line-height:1.5;">
         Еталонні рішення та менторські розбори зашифровані AES-256-GCM. Введіть спільний пароль ментора:
       </p>
-      <button type="button" id="teacherGithubLoginBtn" class="btn-pill btn-pill-primary" style="margin-bottom:12px;">Увійти через GitHub</button>
       <input type="password" id="teacherPasswordInput" autocomplete="current-password" placeholder="Пароль ментора" style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:#090d16; color:#fff; font-size:14px; outline:none; margin-bottom:12px;" />
       <div style="font-size:12px; color:var(--text-muted); margin:0 0 6px;">Один пароль відкриває рішення й пояснення ментора.</div>
       <div id="teacherAuthStatus" style="font-size:12px; margin-bottom:14px; min-height:16px; font-weight:600;"></div>
@@ -1873,7 +1872,6 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
       if (result?.user) showToast(`Увійшли як @${result.user.login}`);
       refreshStringsAuthButton();
     }).catch(() => showToast('Не вдалося завершити вхід через GitHub.'));
-    document.getElementById('teacherGithubLoginBtn')?.addEventListener('click', () => campAuth.login('trainer').catch(err => showToast(err.message)));
 
     // Application State
     let currentModuleIdx = 1;
@@ -2866,7 +2864,7 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
     }
 
     async function verifyAndUnlockTeacher(password) {
-      if (!(await campAuth.confirmTeacher()) || !password || !ENCRYPTED_SOLUTIONS) return false;
+      if (!password || !ENCRYPTED_SOLUTIONS) return false;
       const firstId = Object.keys(ENCRYPTED_SOLUTIONS)[0];
       const firstPayload = ENCRYPTED_SOLUTIONS[firstId];
       if (!firstPayload) return false;
@@ -2880,20 +2878,14 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
           const raw = await decryptPayloadWithKey(payload, key);
           cache[id] = raw;
         }
-        let explanationCache = null;
         if (!encryptedMentorExplanations) {
           encryptedMentorExplanations = (await import('./mentor-explanations.js')).ENCRYPTED_EXPLANATIONS;
         }
-        try {
-          explanationCache = {};
-          for (const [id, payload] of Object.entries(encryptedMentorExplanations || {})) {
-            explanationCache[id] = await decryptPayloadWithKey(payload, key);
-          }
-          if (!Object.keys(explanationCache).length) explanationCache = null;
-        } catch (explanationError) {
-          console.warn('Mentor explanations need shared-key migration:', explanationError);
-          explanationCache = null;
+        const explanationCache = {};
+        for (const [id, payload] of Object.entries(encryptedMentorExplanations || {})) {
+          explanationCache[id] = await decryptPayloadWithKey(payload, key);
         }
+        if (!Object.keys(explanationCache).length) return false;
         decryptedSolutionsCache = cache;
         decryptedExplanationsCache = explanationCache;
 
@@ -2923,14 +2915,12 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
       contentEl.appendChild(explanation);
 
       if (decryptedSolutionsCache?.[taskId]) {
-        const details = document.createElement('details');
-        const summary = document.createElement('summary');
-        summary.textContent = 'Показати еталонний код';
         const code = document.createElement('pre');
         code.style.cssText = 'margin:8px 0 0; background:#090d16; padding:10px; border-radius:6px; overflow-x:auto; white-space:pre-wrap;';
         code.textContent = decryptedSolutionsCache[taskId];
-        details.append(summary, code);
-        contentEl.appendChild(details);
+        const solutionTitle = document.createElement('strong');
+        solutionTitle.textContent = 'Еталонне рішення';
+        contentEl.append(solutionTitle, code);
       }
     }
 
@@ -2987,16 +2977,14 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
 
       const success = await verifyAndUnlockTeacher(pwd);
       if (success) {
-        status.textContent = decryptedExplanationsCache
-          ? '✓ Відкрито рішення й пояснення ментора.'
-          : '✓ Рішення відкрито. Для пояснень потрібен одноразовий перенос на спільний пароль.';
+        status.textContent = '✓ Відкрито рішення й пояснення ментора.';
         status.style.color = '#34d399';
-        showToast(decryptedExplanationsCache ? '🔓 Матеріали ментора відкрито!' : '🔓 Рішення відкрито');
+        showToast('🔓 Рішення й пояснення ментора відкрито!');
         setTimeout(() => {
           document.getElementById('teacherAuthModal').style.display = 'none';
         }, 800);
       } else {
-        status.textContent = '❌ Не вдалося відкрити матеріали. Перевірте GitHub-доступ і спільний пароль ментора.';
+        status.textContent = '❌ Не вдалося відкрити матеріали. Перевірте пароль ментора.';
         status.style.color = '#f87171';
       }
     });

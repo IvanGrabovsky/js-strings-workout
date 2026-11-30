@@ -262,6 +262,35 @@
       align-items: flex-start;
     }
 
+    .module-picker-bar {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .module-picker-bar label {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .module-picker-bar select {
+      width: 100%;
+      padding: 10px 12px;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    @media (max-width: 640px) {
+      .module-picker-bar { grid-template-columns: 1fr; gap: 6px; }
+    }
+
     @media (max-width: 1024px) {
       .trainer-layout {
         grid-template-columns: 1fr;
@@ -1119,16 +1148,14 @@
 
     <!-- TAB 1: TRAINER -->
     <div id="tab-trainer" class="tab-content">
+      <div class="module-picker-bar">
+        <label for="moduleSelect">Частина модуля</label>
+        <select id="moduleSelect" aria-label="Оберіть частину модуля"></select>
+        <div class="part-switcher-group" id="partSwitcherGroup" style="display:none;"></div>
+      </div>
       <div class="trainer-layout">
         <!-- Sidebar -->
         <div class="glass-card">
-          <label style="display:block; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Оберіть частину модуля:</label>
-          <div class="part-switcher-group" id="partSwitcherGroup"></div>
-          <select id="moduleSelect" style="display:none;"></select>
-
-          <label style="display:block; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Завдання частини:</label>
-          <div class="task-pills-wrap" id="taskPillsContainer"></div>
-
           <!-- Active Task Card -->
           <div class="task-details-box">
             <span class="task-id-badge" id="activeTaskIdBadge">1.1</span>
@@ -1139,10 +1166,13 @@
 
             <!-- Teacher Guide Box (Hidden by default, unlocked only via Ctrl+Shift+A) -->
             <div id="teacherGuideBox" style="display:none; margin-top:16px; padding:14px; background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.3); border-radius:10px; font-size:12.5px;">
-              <div style="font-weight:700; color:#818cf8; margin-bottom:6px;">🔐 Менторський розбір завдання:</div>
+              <div style="font-weight:700; color:#818cf8; margin-bottom:6px;">🔐 Пояснення ментора й еталонне рішення:</div>
               <div id="teacherGuideContent" style="color:#cbd5e1; line-height:1.5;"></div>
             </div>
           </div>
+
+          <label style="display:block; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin:16px 0 8px;">Завдання частини:</label>
+          <div class="task-pills-wrap" id="taskPillsContainer"></div>
         </div>
 
         <!-- Code Editor & Console -->
@@ -1803,10 +1833,11 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
         <button id="closeTeacherModalBtn" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">&times;</button>
       </div>
       <p style="font-size:13px; color:var(--text-muted); margin:0 0 16px 0; line-height:1.5;">
-        Еталонні рішення та менторські розбори надійно зашифровані AES-256-GCM. Введіть пароль викладача:
+        Еталонні рішення та менторські розбори зашифровані AES-256-GCM. Введіть спільний пароль ментора:
       </p>
       <button type="button" id="teacherGithubLoginBtn" class="btn-pill btn-pill-primary" style="margin-bottom:12px;">Увійти через GitHub</button>
-      <input type="password" id="teacherPasswordInput" placeholder="Введіть пароль..." style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:#090d16; color:#fff; font-size:14px; outline:none; margin-bottom:12px;" />
+      <input type="password" id="teacherPasswordInput" autocomplete="current-password" placeholder="Пароль ментора" style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:#090d16; color:#fff; font-size:14px; outline:none; margin-bottom:12px;" />
+      <div style="font-size:12px; color:var(--text-muted); margin:0 0 6px;">Один пароль відкриває рішення й пояснення ментора.</div>
       <div id="teacherAuthStatus" style="font-size:12px; margin-bottom:14px; min-height:16px; font-weight:600;"></div>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button class="btn-pill btn-pill-outline" id="cancelTeacherAuthBtn">Скасувати</button>
@@ -1850,6 +1881,8 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
     const completedTasks = new Set(JSON.parse(localStorage.getItem('js_strings_completed') || '[]'));
     const userCodes = JSON.parse(localStorage.getItem('js_strings_codes') || '{}');
     let decryptedSolutionsCache = null;
+    let decryptedExplanationsCache = null;
+    let encryptedMentorExplanations = null;
 
     // Toast helper
     function showToast(msg) {
@@ -2010,7 +2043,7 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
 
       renderTaskPills();
 
-      if (decryptedSolutionsCache && decryptedSolutionsCache[task.id]) {
+      if (decryptedSolutionsCache?.[task.id] || decryptedExplanationsCache?.[task.id]) {
         renderTeacherGuide(task.id);
       }
     }
@@ -2847,7 +2880,22 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
           const raw = await decryptPayloadWithKey(payload, key);
           cache[id] = raw;
         }
+        let explanationCache = null;
+        if (!encryptedMentorExplanations) {
+          encryptedMentorExplanations = (await import('./mentor-explanations.js')).ENCRYPTED_EXPLANATIONS;
+        }
+        try {
+          explanationCache = {};
+          for (const [id, payload] of Object.entries(encryptedMentorExplanations || {})) {
+            explanationCache[id] = await decryptPayloadWithKey(payload, key);
+          }
+          if (!Object.keys(explanationCache).length) explanationCache = null;
+        } catch (explanationError) {
+          console.warn('Mentor explanations need shared-key migration:', explanationError);
+          explanationCache = null;
+        }
         decryptedSolutionsCache = cache;
+        decryptedExplanationsCache = explanationCache;
 
         applyTeacherUI(true);
         return true;
@@ -2859,26 +2907,50 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
 
     function renderTeacherGuide(taskId) {
       const contentEl = document.getElementById('teacherGuideContent');
-      if (!contentEl || !decryptedSolutionsCache || !decryptedSolutionsCache[taskId]) return;
-      const rawSol = decryptedSolutionsCache[taskId];
-      contentEl.innerHTML = '<pre style="margin:0; background:#090d16; padding:10px; border-radius:6px; overflow-x:auto;"><code>' + rawSol + '</code></pre>';
+      if (!contentEl) return;
+      contentEl.replaceChildren();
+
+      const explanationTitle = document.createElement('strong');
+      explanationTitle.textContent = 'Методичний розбір';
+      contentEl.appendChild(explanationTitle);
+
+      const explanation = document.createElement('div');
+      explanation.style.whiteSpace = 'pre-wrap';
+      explanation.style.lineHeight = '1.65';
+      explanation.style.margin = '8px 0 14px';
+      explanation.textContent = decryptedExplanationsCache?.[taskId]
+        || 'Пояснення ще не відкрите. Увійдіть у панель ментора зі спільним паролем.';
+      contentEl.appendChild(explanation);
+
+      if (decryptedSolutionsCache?.[taskId]) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'Показати еталонний код';
+        const code = document.createElement('pre');
+        code.style.cssText = 'margin:8px 0 0; background:#090d16; padding:10px; border-radius:6px; overflow-x:auto; white-space:pre-wrap;';
+        code.textContent = decryptedSolutionsCache[taskId];
+        details.append(summary, code);
+        contentEl.appendChild(details);
+      }
     }
 
     function applyTeacherUI(isUnlocked) {
       const revealBtn = document.getElementById('revealSolutionBtn');
-      if (revealBtn) revealBtn.style.display = isUnlocked ? 'inline-flex' : 'none';
+      const solutionsUnlocked = Boolean(decryptedSolutionsCache);
+      const mentorMaterialsUnlocked = solutionsUnlocked || Boolean(decryptedExplanationsCache);
+      if (revealBtn) revealBtn.style.display = solutionsUnlocked ? 'inline-flex' : 'none';
 
       const teacherGuideBox = document.getElementById('teacherGuideBox');
       if (teacherGuideBox) {
-        teacherGuideBox.style.display = isUnlocked ? 'block' : 'none';
-        if (isUnlocked && decryptedSolutionsCache && currentTask) {
+        teacherGuideBox.style.display = mentorMaterialsUnlocked ? 'block' : 'none';
+        if (mentorMaterialsUnlocked && currentTask) {
           renderTeacherGuide(currentTask.id);
         }
       }
 
       const teacherAnalyticsBox = document.getElementById('teacherAnalyticsBox');
       if (teacherAnalyticsBox) {
-        teacherAnalyticsBox.style.display = isUnlocked ? 'block' : 'none';
+        teacherAnalyticsBox.style.display = solutionsUnlocked ? 'block' : 'none';
       }
     }
 
@@ -2915,14 +2987,16 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
 
       const success = await verifyAndUnlockTeacher(pwd);
       if (success) {
-        status.textContent = '✓ Успішно! Режим ментора активовано.';
+        status.textContent = decryptedExplanationsCache
+          ? '✓ Відкрито рішення й пояснення ментора.'
+          : '✓ Рішення відкрито. Для пояснень потрібен одноразовий перенос на спільний пароль.';
         status.style.color = '#34d399';
-        showToast('🔓 Режим ментора розблоковано!');
+        showToast(decryptedExplanationsCache ? '🔓 Матеріали ментора відкрито!' : '🔓 Рішення відкрито');
         setTimeout(() => {
           document.getElementById('teacherAuthModal').style.display = 'none';
         }, 800);
       } else {
-        status.textContent = '❌ Невірний пароль викладача.';
+        status.textContent = '❌ Не вдалося відкрити матеріали. Перевірте GitHub-доступ і спільний пароль ментора.';
         status.style.color = '#f87171';
       }
     });

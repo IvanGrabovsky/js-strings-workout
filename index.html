@@ -1894,6 +1894,7 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
     const stringsGithubAuthBtn = document.getElementById('stringsGithubAuthBtn');
     const refreshStringsAuthButton = async () => {
       const user = await campAuth.currentSession();
+      if (user) syncStringsProgressToCloud();
       if (!stringsGithubAuthBtn) return;
       stringsGithubAuthBtn.textContent = user ? `Вийти @${user.login}` : 'Увійти через GitHub';
       stringsGithubAuthBtn.onclick = async () => {
@@ -1914,6 +1915,7 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
     let currentTask = ALL_TASKS[0];
     const completedTasks = new Set(JSON.parse(localStorage.getItem('js_strings_completed') || '[]'));
     const userCodes = JSON.parse(localStorage.getItem('js_strings_codes') || '{}');
+    let stringsProgressSyncTimer = null;
     let decryptedSolutionsCache = null;
     let decryptedExplanationsCache = null;
     let encryptedMentorExplanations = null;
@@ -1927,6 +1929,31 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
+
+    function syncStringsProgressToCloud() {
+      if (!campAuth.hasSession()) return;
+      clearTimeout(stringsProgressSyncTimer);
+      stringsProgressSyncTimer = setTimeout(async () => {
+        const user = campAuth.getUser();
+        if (!user?.login) return;
+        try {
+          await campAuth.request('/api/progress-sync', {
+            method: 'POST',
+            body: JSON.stringify({
+              githubLogin: user.login,
+              studentName: user.name || user.login,
+              avatarUrl: user.avatar_url || `https://github.com/${user.login}.png`,
+              module: 'strings',
+              solvedCount: completedTasks.size,
+              totalTasks: ALL_TASKS.length,
+              percent: ALL_TASKS.length ? Math.round((completedTasks.size / ALL_TASKS.length) * 100) : 0
+            })
+          });
+        } catch {}
+      }, 800);
+    }
+
+    window.addEventListener('camp-auth-changed', syncStringsProgressToCloud);
 
     // Tab Navigation
     const tabs = document.querySelectorAll('.tab-btn');
@@ -2176,6 +2203,7 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
           completedTasks.add(currentTask.id);
           localStorage.setItem('js_strings_completed', JSON.stringify([...completedTasks]));
           renderTaskPills();
+          syncStringsProgressToCloud();
           showToast('✓ Завдання ' + currentTask.id + ' успішно зараховано!');
         } else {
           testSummary.textContent = 'Виявлено помилки у тестах';
@@ -2760,6 +2788,11 @@ console.log(slugify('JavaScript Рядки: Повний Гід!'));
         const records = JSON.parse(localStorage.getItem('camp_exam_records') || '[]');
         records.unshift(examRecord);
         localStorage.setItem('camp_exam_records', JSON.stringify(records.slice(0, 50)));
+
+        campAuth.request('/api/exam-submit', {
+          method: 'POST',
+          body: JSON.stringify(examRecord)
+        }).catch(err => console.warn('Cloudflare exam-submit failed:', err));
 
         if (window.campRealtimePresence) {
           window.campRealtimePresence.send({
